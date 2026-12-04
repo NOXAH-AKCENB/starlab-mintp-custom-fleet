@@ -1,0 +1,284 @@
+<odoo>
+ <!-- ================= Formules de cotisation ================= -->
+ <record id="view_judo_subscription_plan_tree" model="ir.ui.view">
+  <field name="name">judo.subscription.plan.tree</field>
+  <field name="model">judo.subscription.plan</field>
+  <field name="arch" type="xml">
+   <tree>
+    <field name="sequence" widget="handle"/>
+    <field name="name"/>
+    <field name="company_id" groups="base.group_multi_company"/>
+    <field name="plan_type"/>
+    <field name="price"/>
+    <field name="duration_months"/>
+    <field name="sessions_count"/>
+    <field name="category_id"/>
+    <field name="currency_id" column_invisible="1"/>
+   </tree>
+  </field>
+ </record>
+
+ <record id="view_judo_subscription_plan_form" model="ir.ui.view">
+  <field name="name">judo.subscription.plan.form</field>
+  <field name="model">judo.subscription.plan</field>
+  <field name="arch" type="xml">
+   <form>
+    <sheet>
+     <group>
+      <group>
+       <field name="name"/>
+       <field name="company_id" groups="base.group_multi_company"/>
+       <field name="plan_type"/>
+       <field name="category_id"/>
+       <field name="active"/>
+      </group>
+      <group>
+       <field name="price"/>
+       <field name="duration_months" invisible="plan_type != 'period'" required="plan_type == 'period'"/>
+       <field name="sessions_count" invisible="plan_type != 'sessions'" required="plan_type == 'sessions'"/>
+       <field name="unit_price" invisible="plan_type != 'sessions'"/>
+       <field name="currency_id" invisible="1"/>
+      </group>
+     </group>
+     <div class="text-muted">
+      <p invisible="plan_type != 'period'">Périodique : la cotisation s'achève à sa date de fin, quel que soit le nombre de séances suivies.</p>
+      <p invisible="plan_type != 'sessions'">À séances : la cotisation dure tant que toutes les séances incluses n'ont pas été consommées (appel ou pointage biométrique).</p>
+     </div>
+    </sheet>
+   </form>
+  </field>
+ </record>
+
+ <record id="action_judo_subscription_plan" model="ir.actions.act_window">
+  <field name="name">Formules de cotisation</field>
+  <field name="res_model">judo.subscription.plan</field>
+  <field name="view_mode">tree,form</field>
+ </record>
+
+ <!-- ================= Cotisations (abonnements) ================= -->
+ <record id="view_judo_subscription_tree" model="ir.ui.view">
+  <field name="name">judo.subscription.tree</field>
+  <field name="model">judo.subscription</field>
+  <field name="arch" type="xml">
+   <tree decoration-success="state == 'active'" decoration-muted="state in ('expired', 'cancelled')">
+    <field name="member_id"/>
+    <field name="plan_id"/>
+    <field name="plan_type"/>
+    <field name="start_date"/>
+    <field name="end_date"/>
+    <field name="sessions_left"/>
+    <field name="price"/>
+    <field name="balance"/>
+    <field name="state"/>
+    <field name="currency_id" column_invisible="1"/>
+   </tree>
+  </field>
+ </record>
+
+ <record id="view_judo_subscription_form" model="ir.ui.view">
+  <field name="name">judo.subscription.form</field>
+  <field name="model">judo.subscription</field>
+  <field name="arch" type="xml">
+   <form>
+    <header>
+     <button name="action_confirm" type="object" string="Valider la cotisation" class="oe_highlight" invisible="state != 'draft'"/>
+     <button name="action_cancel" type="object" string="Annuler" invisible="state in ('cancelled', 'expired')"/>
+     <button name="action_set_draft" type="object" string="Remettre en brouillon" invisible="state != 'cancelled'"/>
+     <field name="state" widget="statusbar"/>
+    </header>
+    <sheet>
+     <group>
+      <group>
+       <field name="member_id" readonly="state != 'draft'"/>
+       <!-- company_id sert au filtre de la formule : il doit exister pour tous les groupes -->
+       <field name="company_id" invisible="1"/>
+       <field name="plan_id" readonly="state != 'draft'"/>
+       <field name="plan_type"/>
+      </group>
+      <group>
+       <field name="start_date" readonly="state != 'draft'"/>
+       <field name="end_date" invisible="plan_type != 'period'" readonly="state != 'draft'"/>
+       <field name="sessions_total" invisible="plan_type != 'sessions'" readonly="state != 'draft'"/>
+       <field name="sessions_used" invisible="plan_type != 'sessions'"/>
+       <field name="sessions_left" invisible="plan_type != 'sessions'"/>
+       <field name="price" readonly="state != 'draft'"/>
+       <field name="charge_id"/>
+       <field name="balance"/>
+       <field name="currency_id" invisible="1"/>
+      </group>
+     </group>
+     <notebook>
+      <page string="Séances décomptées" invisible="plan_type != 'sessions'">
+       <field name="attendance_ids" readonly="1">
+        <tree>
+         <field name="session_id"/>
+         <field name="check_time"/>
+         <field name="source"/>
+        </tree>
+       </field>
+      </page>
+     </notebook>
+    </sheet>
+    <chatter/>
+   </form>
+  </field>
+ </record>
+
+ <record id="view_judo_subscription_search" model="ir.ui.view">
+  <field name="name">judo.subscription.search</field>
+  <field name="model">judo.subscription</field>
+  <field name="arch" type="xml">
+   <search>
+    <field name="member_id"/>
+    <field name="plan_id"/>
+    <filter string="En cours" name="active" domain="[('state', '=', 'active')]"/>
+    <filter string="Terminées" name="expired" domain="[('state', '=', 'expired')]"/>
+    <filter string="À séances" name="sessions" domain="[('plan_type', '=', 'sessions')]"/>
+    <filter string="Périodiques" name="period" domain="[('plan_type', '=', 'period')]"/>
+    <group expand="0" string="Regrouper par">
+     <filter string="Formule" name="g_plan" context="{'group_by': 'plan_id'}"/>
+     <filter string="État" name="g_state" context="{'group_by': 'state'}"/>
+    </group>
+   </search>
+  </field>
+ </record>
+
+ <record id="action_judo_subscription" model="ir.actions.act_window">
+  <field name="name">Cotisations (abonnements)</field>
+  <field name="res_model">judo.subscription</field>
+  <field name="view_mode">tree,form</field>
+  <field name="context">{'search_default_active': 1}</field>
+ </record>
+
+ <!-- ================= Séances et appel ================= -->
+ <record id="view_judo_session_tree" model="ir.ui.view">
+  <field name="name">judo.session.tree</field>
+  <field name="model">judo.session</field>
+  <field name="arch" type="xml">
+   <tree>
+    <field name="date"/>
+    <field name="name"/>
+    <field name="category_id"/>
+    <field name="coach"/>
+    <field name="present_count"/>
+    <field name="uncovered_count"/>
+    <field name="state"/>
+   </tree>
+  </field>
+ </record>
+
+ <record id="view_judo_session_form" model="ir.ui.view">
+  <field name="name">judo.session.form</field>
+  <field name="model">judo.session</field>
+  <field name="arch" type="xml">
+   <form>
+    <header>
+     <button name="action_load_members" type="object" string="Charger la liste d'appel" class="oe_highlight" invisible="state == 'done'"/>
+     <button name="action_done" type="object" string="Terminer la séance" invisible="state == 'done'"/>
+     <button name="action_open" type="object" string="Rouvrir" invisible="state != 'done'"/>
+     <field name="state" widget="statusbar"/>
+    </header>
+    <sheet>
+     <group>
+      <group>
+       <field name="name"/>
+       <field name="company_id" groups="base.group_multi_company"/>
+       <field name="date"/>
+      </group>
+      <group>
+       <field name="category_id"/>
+       <field name="coach"/>
+       <field name="present_count"/>
+       <field name="uncovered_count"/>
+      </group>
+     </group>
+     <field name="attendance_ids">
+      <tree editable="bottom" decoration-danger="present and uncovered" decoration-success="present and not uncovered">
+       <field name="member_id"/>
+       <field name="present" widget="boolean_toggle"/>
+       <field name="subscription_id"/>
+       <field name="consumed"/>
+       <field name="uncovered"/>
+       <field name="source"/>
+       <field name="check_time"/>
+      </tree>
+     </field>
+    </sheet>
+    <chatter/>
+   </form>
+  </field>
+ </record>
+
+ <record id="action_judo_session" model="ir.actions.act_window">
+  <field name="name">Séances et appel</field>
+  <field name="res_model">judo.session</field>
+  <field name="view_mode">tree,form</field>
+ </record>
+
+ <!-- ================= Menus ================= -->
+ <menuitem id="menu_judo_subscriptions" name="Cotisations et séances" parent="menu_young_judo_root" sequence="42"/>
+ <menuitem id="menu_judo_subscription_list" name="Cotisations (abonnements)" parent="menu_judo_subscriptions" action="action_judo_subscription" sequence="10"/>
+ <menuitem id="menu_judo_sessions" name="Séances et appel" parent="menu_judo_subscriptions" action="action_judo_session" sequence="20"/>
+ <menuitem id="menu_judo_plans" name="Formules de cotisation" parent="menu_judo_subscriptions" action="action_judo_subscription_plan" sequence="30"/>
+
+ <!-- ================= Fiche adhérent : cotisation en cours et pointage ================= -->
+ <record id="view_judo_member_form_subscription" model="ir.ui.view">
+  <field name="name">judo.member.form.subscription</field>
+  <field name="model">judo.member</field>
+  <field name="inherit_id" ref="view_judo_member_form"/>
+  <field name="arch" type="xml">
+   <xpath expr="//notebook" position="inside">
+    <page string="Cotisation et séances">
+     <group>
+      <group>
+       <field name="current_subscription_id" readonly="1"/>
+       <field name="sessions_left" readonly="1"/>
+       <field name="uncovered_sessions" readonly="1"/>
+      </group>
+      <group>
+       <field name="biometric_id"/>
+      </group>
+     </group>
+     <field name="subscription_ids">
+      <tree>
+       <field name="plan_id"/>
+       <field name="plan_type"/>
+       <field name="start_date"/>
+       <field name="end_date"/>
+       <field name="sessions_left"/>
+       <field name="price"/>
+       <field name="state"/>
+       <field name="currency_id" column_invisible="1"/>
+      </tree>
+     </field>
+    </page>
+   </xpath>
+  </field>
+ </record>
+
+ <!-- ================= Fiche société : prix de séance et clé de pointage ================= -->
+ <record id="view_company_form_checkin" model="ir.ui.view">
+  <field name="name">res.company.form.checkin</field>
+  <field name="model">res.company</field>
+  <field name="inherit_id" ref="base.view_company_form"/>
+  <field name="arch" type="xml">
+   <xpath expr="//notebook" position="inside">
+    <page string="Cotisations &amp; pointage">
+     <group>
+      <group string="Présence hors cotisation">
+       <field name="judo_session_price"/>
+      </group>
+      <group string="Pointage biométrique" groups="base.group_system">
+       <field name="judo_checkin_key"/>
+       <button name="action_generate_checkin_key" type="object" string="Générer / renouveler la clé" class="btn-secondary"/>
+      </group>
+     </group>
+     <div class="text-muted" groups="base.group_system">
+      Le terminal envoie une requête POST à /judo/api/checkin avec l'en-tête X-Judo-Key (la clé ci-dessus)
+      et un corps JSON {"biometric_id": "..."}. Utilisez toujours HTTPS.
+     </div>
+    </page>
+   </xpath>
+  </field>
+ </record>
+</odoo>

@@ -1,0 +1,138 @@
+<odoo>
+ <record id="view_judo_charge_tree" model="ir.ui.view">
+  <field name="name">judo.charge.tree</field>
+  <field name="model">judo.charge</field>
+  <field name="arch" type="xml">
+   <tree decoration-danger="state == 'unpaid'" decoration-warning="state == 'partial'" decoration-success="state == 'paid'">
+    <field name="name"/>
+    <field name="member_id"/>
+    <field name="family_id"/>
+    <field name="charge_type"/>
+    <field name="period"/>
+    <field name="due_date"/>
+    <field name="amount_due"/>
+    <field name="amount_paid"/>
+    <field name="balance"/>
+    <field name="state"/>
+   </tree>
+  </field>
+ </record>
+
+ <record id="view_judo_charge_form" model="ir.ui.view">
+  <field name="name">judo.charge.form</field>
+  <field name="model">judo.charge</field>
+  <field name="arch" type="xml">
+   <form>
+    <sheet>
+     <group>
+      <group>
+       <field name="name"/>
+       <field name="company_id" groups="base.group_multi_company"/>
+       <field name="member_id"/>
+       <field name="family_id" readonly="1"/>
+       <field name="charge_type"/>
+       <field name="period_month" invisible="charge_type != 'monthly'" required="charge_type == 'monthly'"/>
+       <field name="period_year" invisible="charge_type != 'monthly'" required="charge_type == 'monthly'"/>
+       <field name="period"/>
+       <field name="due_date"/>
+      </group>
+      <group>
+       <field name="amount_due"/>
+       <field name="amount_paid" readonly="1"/>
+       <field name="balance" readonly="1"/>
+       <field name="state" readonly="1"/>
+      </group>
+     </group>
+     <notebook>
+      <page string="Paiements">
+       <field name="payment_ids">
+        <tree>
+         <field name="name"/>
+         <field name="date"/>
+         <field name="amount"/>
+         <field name="method"/>
+         <field name="state"/>
+        </tree>
+       </field>
+      </page>
+      <page string="Notes">
+       <field name="notes"/>
+      </page>
+     </notebook>
+    </sheet>
+    <chatter/>
+   </form>
+  </field>
+ </record>
+
+ <record id="view_judo_payment_tree" model="ir.ui.view">
+  <field name="name">judo.payment.tree</field>
+  <field name="model">judo.payment</field>
+  <field name="arch" type="xml">
+   <tree decoration-success="state == 'confirmed'" decoration-muted="state == 'cancelled'">
+    <field name="name"/>
+    <field name="date"/>
+    <field name="member_id"/>
+    <field name="payment_reason"/>
+    <field name="period_month"/>
+    <field name="period_year"/>
+    <field name="charge_id"/>
+    <field name="amount"/>
+    <field name="method"/>
+    <field name="state"/>
+   </tree>
+  </field>
+ </record>
+
+ <record id="view_judo_payment_form" model="ir.ui.view">
+  <field name="name">judo.payment.form</field>
+  <field name="model">judo.payment</field>
+  <field name="arch" type="xml">
+   <form>
+    <header>
+     <button name="action_confirm" type="object" string="Confirmer le paiement" class="oe_highlight" invisible="state != 'draft'"/>
+     <button name="action_print_receipt" type="object" string="Imprimer le reçu de caisse" class="oe_highlight" invisible="state != 'confirmed'"/>
+     <button name="action_cancel" type="object" string="Annuler" invisible="state == 'cancelled'"/>
+     <field name="state" widget="statusbar"/>
+    </header>
+    <sheet>
+     <div class="oe_title">
+      <h1><field name="name"/></h1>
+     </div>
+     <group>
+      <group string="Adhérent &amp; Objet du paiement">
+       <field name="company_id" groups="base.group_multi_company"/>
+       <field name="member_id"/>
+       <field name="payment_reason"/>
+       <field name="period_month" invisible="payment_reason != 'monthly'" required="payment_reason == 'monthly'"/>
+       <field name="period_year" invisible="payment_reason != 'monthly'" required="payment_reason == 'monthly'"/>
+       <field name="charge_id"/>
+      </group>
+      <group string="Règlement">
+       <field name="date"/>
+       <field name="amount"/>
+       <field name="method"/>
+       <field name="reference" placeholder="Ex: ID transaction Orange/Mobile Money"/>
+       <field name="family_payment_id" invisible="not family_payment_id"/>
+       <field name="currency_id" invisible="1"/>
+      </group>
+     </group>
+     <group string="Suivi de l'appel / mois concerné" invisible="not charge_id">
+      <field name="charge_id" readonly="1"/>
+      <label for="amount" string="Règlement / Solde"/>
+      <div class="text-muted">
+       Le montant payé est déduit de l'appel concerné : vérifiez le <strong>Montant payé</strong> et le <strong>Solde restant</strong> sur l'appel ou la fiche de l'adhérent jusqu'à ce qu'il soit soldé.
+      </div>
+     </group>
+     <group string="Observations">
+      <field name="notes" nolabel="1"/>
+     </group>
+    </sheet>
+    <chatter/>
+   </form>
+  </field>
+ </record>
+
+ <record id="action_judo_charge" model="ir.actions.act_window"><field name="name">Appels / Cotisations</field><field name="res_model">judo.charge</field><field name="view_mode">tree,form</field></record>
+ <record id="action_judo_payment" model="ir.actions.act_window"><field name="name">Paiements</field><field name="res_model">judo.payment</field><field name="view_mode">tree,form</field></record>
+</odoo>

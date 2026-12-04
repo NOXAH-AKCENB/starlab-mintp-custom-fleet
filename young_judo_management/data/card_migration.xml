@@ -1,0 +1,6 @@
+<odoo>
+ <!-- Exécuté à chaque mise à niveau : met à jour les textes de carte restés aux valeurs par défaut. -->
+ <data noupdate="0">
+  <function model="res.company" name="_judo_migrate_card_texts"/>
+ </data>
+</odoo>

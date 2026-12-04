@@ -1,0 +1,19 @@
+<odoo>
+ <menuitem id="menu_young_judo_root" name="Gestion Judo" sequence="10" groups="group_judo_user"/>
+ <menuitem id="menu_judo_promoter_dashboard" name="Tableau de bord Promoteur" parent="menu_young_judo_root" action="action_judo_promoter_dashboard" sequence="5"/>
+ <menuitem id="menu_judo_members" name="Adhérents" parent="menu_young_judo_root" action="action_judo_member" sequence="10"/>
+ <menuitem id="menu_judo_reminders" name="Relances" parent="menu_young_judo_root" action="action_judo_member_reminders" sequence="15"/>
+ <menuitem id="menu_judo_families" name="Familles" parent="menu_young_judo_root" action="action_judo_family" sequence="20"/>
+ <menuitem id="menu_judo_categories" name="Catégories" parent="menu_young_judo_root" action="action_judo_category" sequence="30"/>
+ <menuitem id="menu_judo_finance" name="Finances" parent="menu_young_judo_root" sequence="40"/>
+ <menuitem id="menu_judo_payments" name="Paiements et reçus" parent="menu_judo_finance" action="action_judo_payment" sequence="10"/>
+ <menuitem id="menu_judo_charges" name="Appels / Cotisations" parent="menu_judo_finance" action="action_judo_charge" sequence="20"/>
+ <menuitem id="menu_judo_expenses" name="Dépenses et salaires payés" parent="menu_judo_finance" action="action_judo_financial_operation" sequence="30"/>
+ <menuitem id="menu_judo_financial_report" name="États financiers mensuels / annuels" parent="menu_judo_finance" action="action_judo_financial_report_wizard" sequence="40"/>
+ <menuitem id="menu_judo_licenses" name="Licences / Olympiades" parent="menu_young_judo_root" action="action_judo_license_session" sequence="45"/>
+ <menuitem id="menu_judo_grading" name="Passages de grades" parent="menu_young_judo_root" action="action_grading_session" sequence="50"/>
+ <menuitem id="menu_judo_operations" name="Complexe" parent="menu_young_judo_root" sequence="60"/>
+ <menuitem id="menu_judo_rooms" name="Locations de salles" parent="menu_judo_operations" action="action_room_booking" sequence="10"/>
+ <menuitem id="menu_judo_staff" name="Personnel" parent="menu_judo_operations" action="action_staff" sequence="20"/>
+ <menuitem id="menu_judo_stock" name="Matériel / Kimonos" parent="menu_judo_operations" action="action_product_link" sequence="30"/>
+</odoo>

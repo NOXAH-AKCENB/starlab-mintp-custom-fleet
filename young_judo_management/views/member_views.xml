@@ -1,0 +1,331 @@
+<odoo>
+ <!-- Vue Kanban Adhérents (Cadres photo avec informations) -->
+ <record id="view_judo_member_kanban" model="ir.ui.view">
+  <field name="name">judo.member.kanban</field>
+  <field name="model">judo.member</field>
+  <field name="arch" type="xml">
+   <kanban class="o_kanban_mobile o_judo_member_kanban">
+    <field name="id"/>
+    <field name="name"/>
+    <field name="photo"/>
+    <field name="category_id"/>
+    <field name="current_grade"/>
+        <field name="current_license_status" readonly="1"/>
+        <field name="current_license_number" readonly="1"/>
+        <field name="current_license_validity" readonly="1"/>
+    <field name="phone"/>
+    <field name="monthly_fee"/>
+    <field name="balance"/>
+    <field name="is_to_remind"/>
+    <field name="currency_id"/>
+    <templates>
+     <t t-name="kanban-box">
+      <div class="oe_kanban_global_click o_kanban_record_has_image_fill" style="border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border: 1px solid #dee2e6; padding: 0; display: flex; flex-direction: column; background: #fff;">
+       <!-- Cadre photo en haut -->
+       <div style="width: 100%; height: 180px; background: #f1f3f5; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;">
+        <img t-if="record.photo.raw_value" t-att-src="kanban_image('judo.member', 'photo', record.id.raw_value)" alt="Photo adhérent" style="width: 100%; height: 100%; object-fit: cover;"/>
+        <div t-else="" style="text-align: center; color: #868e96;">
+         <i class="fa fa-user fa-4x" title="Sans photo"/>
+        </div>
+        <span t-if="record.current_license_status.raw_value == 'licensed'" class="badge rounded-pill text-bg-primary" style="position: absolute; top: 8px; left: 8px; font-size: 11px;">Licencié</span>
+        <span t-else="" class="badge rounded-pill text-bg-secondary" style="position: absolute; top: 8px; left: 8px; font-size: 11px;">Non licencié</span>
+        <span t-if="record.is_to_remind.raw_value" class="badge rounded-pill text-bg-danger" style="position: absolute; top: 8px; right: 8px; font-size: 11px;">À relancer</span>
+        <span t-else="" class="badge rounded-pill text-bg-success" style="position: absolute; top: 8px; right: 8px; font-size: 11px;">À jour</span>
+       </div>
+       <!-- Informations de l'adhérent -->
+       <div class="oe_kanban_details" style="padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+         <strong class="o_kanban_record_title" style="font-size: 15px; display: block; margin-bottom: 4px; color: #212529;">
+          <field name="name"/>
+         </strong>
+         <div style="font-size: 12px; color: #495057; margin-bottom: 3px;">
+          <i class="fa fa-tag me-1"/> <field name="category_id"/> • <strong>Ceinture <field name="current_grade"/></strong>
+         </div>
+         <div t-if="record.phone.value" style="font-size: 12px; color: #6c757d; margin-bottom: 3px;">
+          <i class="fa fa-phone me-1"/> <field name="phone"/>
+         </div>
+         <div style="font-size: 12px; color: #0d6efd; font-weight: 600; margin-top: 6px;">
+          Mensualité : <field name="monthly_fee" widget="monetary"/>
+         </div>
+        </div>
+        <div t-if="record.is_to_remind.raw_value" style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #f1f3f5; color: #dc3545; font-size: 12px; font-weight: 700;">
+         <div>Total dû : <field name="total_reminder_due" widget="monetary"/></div>
+         <div style="font-size: 11px; font-weight: 500; margin-top: 2px;"><field name="unpaid_months_summary"/></div>
+        </div>
+       </div>
+      </div>
+     </t>
+    </templates>
+   </kanban>
+  </field>
+ </record>
+
+ <!-- Vue Liste Adhérents -->
+ <record id="view_judo_member_tree" model="ir.ui.view">
+  <field name="name">judo.member.tree</field>
+  <field name="model">judo.member</field>
+  <field name="arch" type="xml">
+   <tree decoration-danger="is_to_remind">
+    <field name="name"/>
+    <field name="family_id"/>
+    <field name="category_id"/>
+    <field name="current_grade"/>
+    <field name="monthly_fee"/>
+    <field name="phone"/>
+    <field name="balance"/>
+    <field name="current_license_status" string="Licence" widget="badge" decoration-success="current_license_status == 'licensed'" decoration-muted="current_license_status == 'unlicensed'"/>
+    <field name="is_to_remind" string="À relancer" widget="boolean"/>
+   </tree>
+  </field>
+ </record>
+
+ <!-- Vue Liste Spécifique Onglet Relances -->
+ <record id="view_judo_member_reminder_tree" model="ir.ui.view">
+  <field name="name">judo.member.reminder.tree</field>
+  <field name="model">judo.member</field>
+  <field name="arch" type="xml">
+   <tree decoration-danger="is_to_remind" create="false">
+    <header>
+     <button name="action_print_reminder" type="object" string="Imprimer les relances PDF sélectionnées" class="btn-primary"/>
+     <button name="action_zip_reminders" type="object" string="Relances PDF individuelles (ZIP)" class="btn-primary"/>
+     <button name="action_generate_current_month_charge" type="object" string="Générer cotisation du mois" class="btn-secondary"/>
+    </header>
+    <field name="name"/>
+    <field name="current_license_status" string="Licence" widget="badge" decoration-success="current_license_status == 'licensed'" decoration-muted="current_license_status == 'unlicensed'"/>
+    <field name="category_id"/>
+    <field name="phone"/>
+    <field name="parent_name"/>
+    <field name="parent_phone"/>
+    <field name="join_date"/>
+    <field name="monthly_fee"/>
+    <field name="unpaid_months_summary" string="Mois / Frais impayés"/>
+    <field name="total_reminder_due" string="Montant total dû"/>
+    <field name="is_to_remind" invisible="1"/>
+    <button name="action_print_reminder" type="object" string="Relance PDF" icon="fa-file-pdf-o" class="btn-danger"/>
+    <button name="action_whatsapp_reminder" type="object" string="WhatsApp" icon="fa-whatsapp" class="btn-success"/>
+    <button name="action_quick_pay" type="object" string="Encaisser" icon="fa-money" class="btn-success"/>
+   </tree>
+  </field>
+ </record>
+
+ <!-- Vue Recherche Adhérents -->
+ <record id="view_judo_member_search" model="ir.ui.view">
+  <field name="name">judo.member.search</field>
+  <field name="model">judo.member</field>
+  <field name="arch" type="xml">
+   <search>
+    <field name="name"/>
+    <field name="phone"/>
+    <field name="category_id"/>
+    <field name="family_id"/>
+    <filter string="À relancer (impayés / avant le 10)" name="to_remind" domain="[('is_to_remind', '=', True)]"/>
+    <filter string="Licenciés (année en cours)" name="licensed" domain="[('current_license_status', '=', 'licensed')]"/>
+    <filter string="Non licenciés" name="unlicensed" domain="[('current_license_status', '=', 'unlicensed')]"/>
+    <filter string="Solde positif" name="has_balance" domain="[('balance', '&gt;', 0)]"/>
+    <filter string="Hors cotisation mensuelle (licences / grades)" name="non_monthly" domain="[('is_monthly_payer', '=', False)]"/>
+   </search>
+  </field>
+ </record>
+
+ <!-- Vue Formulaire Adhérent -->
+ <record id="view_judo_member_form" model="ir.ui.view">
+  <field name="name">judo.member.form</field>
+  <field name="model">judo.member</field>
+  <field name="arch" type="xml">
+   <form>
+    <header>
+     <button name="action_quick_pay" type="object" string="Enregistrer un paiement" class="oe_highlight"/>
+     <button name="action_print_card" type="object" string="Imprimer la fiche adhérent"/>
+     <button name="action_print_reminder" type="object" string="Imprimer la relance PDF"/>
+     <button name="action_whatsapp_reminder" type="object" string="Relance WhatsApp" invisible="not is_to_remind"/>
+     <button name="action_print_license_card" type="object" string="Imprimer la carte de licence" invisible="current_license_status != 'licensed'"/>
+     <button name="action_view_charges" type="object" string="Appels de paiement"/>
+     <button name="action_view_payments" type="object" string="Paiements"/>
+    </header>
+    <sheet>
+     <field name="photo" widget="image" class="oe_avatar"/>
+     <div class="oe_title">
+      <h1><field name="name" readonly="1"/></h1>
+      <div class="text-muted">Cotisation mensuelle : <field name="monthly_fee" class="oe_inline fw-bold"/></div>
+      <div><field name="current_license_status" widget="badge" decoration-success="current_license_status == 'licensed'" decoration-muted="current_license_status == 'unlicensed'" readonly="1"/></div>
+     </div>
+     <group>
+      <group string="Identité">
+       <field name="company_id" groups="base.group_multi_company"/>
+       <field name="first_name"/>
+       <field name="last_name"/>
+       <field name="birth_date"/>
+       <field name="gender"/>
+       <field name="athlete_status"/>
+       <field name="join_date"/>
+       <field name="active"/>
+      </group>
+      <group string="Discipline &amp; Cotisation">
+       <field name="category_id"/>
+       <field name="current_grade"/>
+       <field name="is_monthly_payer"/>
+       <field name="monthly_fee" invisible="not is_monthly_payer"/>
+       <field name="currency_id" invisible="1"/>
+       <field name="family_id"/>
+       <field name="parent_name"/>
+       <field name="parent_phone"/>
+       <field name="parent_id"/>
+      </group>
+     </group>
+     <group string="Coordonnées">
+      <group>
+       <field name="phone"/>
+       <field name="email"/>
+      </group>
+      <group>
+       <field name="street"/>
+       <field name="neighborhood"/>
+       <field name="city"/>
+      </group>
+     </group>
+     <group string="Résumé financier &amp; relance">
+      <field name="total_due"/>
+      <field name="total_paid"/>
+      <field name="balance"/>
+      <field name="is_to_remind" readonly="1"/>
+      <field name="unpaid_months_summary" readonly="1" invisible="not is_to_remind" string="Mois impayés / en cours"/>
+      <field name="total_reminder_due" readonly="1" invisible="not is_to_remind" string="Montant total dû"/>
+     </group>
+     <notebook>
+      <page string="Situation annuelle (Janvier - Décembre)">
+       <group>
+        <field name="situation_year"/>
+       </group>
+       <field name="monthly_status_html" nolabel="1" readonly="1"/>
+      </page>
+      <page string="Appels de paiement">
+       <field name="charge_ids">
+        <tree>
+         <field name="name"/>
+         <field name="charge_type"/>
+         <field name="period"/>
+         <field name="due_date"/>
+         <field name="amount_due"/>
+         <field name="amount_paid"/>
+         <field name="balance"/>
+         <field name="state"/>
+        </tree>
+       </field>
+      </page>
+      <page string="Paiements">
+       <field name="payment_ids">
+        <tree>
+         <field name="name"/>
+         <field name="date"/>
+         <field name="payment_reason"/>
+         <field name="period_month"/>
+         <field name="amount"/>
+         <field name="method"/>
+         <field name="state"/>
+        </tree>
+       </field>
+      </page>
+      <page string="Notes">
+       <field name="notes"/>
+      </page>
+     <page string="Licences sportives">
+        <group>
+         <field name="is_licensed_current_year" readonly="1"/>
+         <field name="current_license_status" readonly="1"/>
+         <field name="current_license_number" readonly="1"/>
+         <field name="current_license_validity" readonly="1"/>
+         <button name="action_open_license_subscription" type="object" string="Inscrire / Gérer licence annuelle" class="oe_highlight"/>
+        </group>
+        <field name="license_line_ids" readonly="1">
+         <tree>
+          <field name="session_id"/>
+          <field name="session_year"/>
+          <field name="date_from"/>
+          <field name="date_to"/>
+          <field name="license_number"/>
+          <field name="payment_ok"/>
+          <field name="state"/>
+         </tree>
+        </field>
+       </page>
+       </notebook>
+    </sheet>
+    <chatter/>
+   </form>
+  </field>
+ </record>
+
+ <record id="view_judo_family_tree" model="ir.ui.view"><field name="name">judo.family.tree</field><field name="model">judo.family</field><field name="arch" type="xml"><tree><field name="name"/><field name="company_id" groups="base.group_multi_company"/><field name="responsible_id"/><field name="phone"/><field name="member_count"/><field name="total_due"/><field name="total_paid"/></tree></field></record>
+ <record id="view_judo_family_form" model="ir.ui.view">
+  <field name="name">judo.family.form</field>
+  <field name="model">judo.family</field>
+  <field name="arch" type="xml">
+   <form>
+    <header>
+     <button name="action_new_family_payment" type="object" string="Paiement famille" class="oe_highlight"/>
+     <button name="action_print_reminder" type="object" string="Relance familiale PDF"/>
+     <button name="action_whatsapp_reminder" type="object" string="Relance WhatsApp"/>
+     <button name="action_view_family_payments" type="object" string="Paiements famille"/>
+    </header>
+    <sheet>
+     <group>
+      <group>
+       <field name="name"/>
+       <field name="responsible_id"/>
+       <field name="phone"/>
+       <field name="email"/>
+       <field name="address"/>
+       <field name="currency_id" invisible="1"/>
+      </group>
+      <group>
+       <field name="member_count"/>
+       <field name="total_due"/>
+       <field name="total_paid"/>
+       <field name="total_balance"/>
+       <field name="total_reminder_due"/>
+      </group>
+     </group>
+     <notebook>
+      <page string="Situation financière par enfant">
+       <field name="member_ids" readonly="1">
+        <tree>
+         <field name="name"/>
+         <field name="category_id"/>
+         <field name="current_grade"/>
+         <field name="current_license_status" string="Licence" widget="badge" decoration-success="current_license_status == 'licensed'" decoration-muted="current_license_status == 'unlicensed'"/>
+         <field name="monthly_fee"/>
+         <field name="total_due" sum="Total"/>
+         <field name="total_paid" sum="Total"/>
+         <field name="balance" sum="Total"/>
+         <field name="total_reminder_due" sum="Total"/>
+         <field name="currency_id" column_invisible="1"/>
+        </tree>
+       </field>
+      </page>
+     </notebook>
+    </sheet>
+   </form>
+  </field>
+ </record>
+ <record id="view_judo_category_tree" model="ir.ui.view"><field name="name">judo.category.tree</field><field name="model">judo.category</field><field name="arch" type="xml"><tree editable="bottom"><field name="sequence"/><field name="name"/><field name="description"/></tree></field></record>
+
+ <!-- Action Adhérents : Kanban en premier -->
+ <record id="action_judo_member" model="ir.actions.act_window">
+  <field name="name">Adhérents</field>
+  <field name="res_model">judo.member</field>
+  <field name="view_mode">kanban,tree,form</field>
+ </record>
+
+ <!-- Action Relances : Candidats / Adhérents à relancer -->
+ <record id="action_judo_member_reminders" model="ir.actions.act_window">
+  <field name="name">Relances (Paiement avant le 10)</field>
+  <field name="res_model">judo.member</field>
+  <field name="view_mode">tree,kanban,form</field>
+  <field name="view_id" ref="view_judo_member_reminder_tree"/>
+  <field name="domain">[('is_to_remind', '=', True)]</field>
+  <field name="context">{'search_default_to_remind': 1}</field>
+ </record>
+
+ <record id="action_judo_family" model="ir.actions.act_window"><field name="name">Familles</field><field name="res_model">judo.family</field><field name="view_mode">tree,form</field></record>
+ <record id="action_judo_category" model="ir.actions.act_window"><field name="name">Catégories</field><field name="res_model">judo.category</field><field name="view_mode">tree,form</field></record>
+</odoo>

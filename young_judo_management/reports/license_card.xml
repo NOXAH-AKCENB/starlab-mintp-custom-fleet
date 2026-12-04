@@ -1,0 +1,144 @@
+<odoo>
+ <!-- Carte d'adhérent / licence de club au format CR80 : page 1 = recto (modèle fourni par le club), page 2 = verso.
+      Le paper format est en mm entiers : 86 x 54. Fonds graphiques : static/img/card_recto.jpg et card_verso.jpg,
+      intégrés en data URI (comme la photo, le QR et le code-barres) : wkhtmltopdf n'a rien à télécharger.
+      Aucune bordure ni tableau : seules les images de fond dessinent la carte. -->
+ <record id="paperformat_license_card" model="report.paperformat">
+  <field name="name">Carte de licence CR80 (86 x 54 mm)</field>
+  <field name="default" eval="False"/>
+  <field name="format">custom</field>
+  <field name="page_width">86</field>
+  <field name="page_height">54</field>
+  <field name="orientation">Portrait</field>
+  <field name="margin_top">0</field>
+  <field name="margin_bottom">0</field>
+  <field name="margin_left">0</field>
+  <field name="margin_right">0</field>
+  <field name="header_line" eval="False"/>
+  <field name="header_spacing">0</field>
+  <field name="dpi">96</field>
+ </record>
+
+ <record id="action_report_license_card" model="ir.actions.report">
+  <field name="name">Licence de club (carte)</field>
+  <field name="model">judo.license.holder</field>
+  <field name="report_type">qweb-pdf</field>
+  <field name="report_name">young_judo_management.report_license_card</field>
+  <field name="report_file">young_judo_management.report_license_card</field>
+  <field name="paperformat_id" ref="paperformat_license_card"/>
+  <field name="print_report_name">'Licence club - %s' % (object.member_id.name)</field>
+ </record>
+
+ <template id="report_license_card">
+  <t t-call="web.html_container">
+   <style>
+    html, body { margin: 0 !important; padding: 0 !important; background: #fff; }
+    .jc-card { position: relative; width: 86mm; height: 53.9mm; overflow: hidden; margin: 0; padding: 0;
+               font-family: 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif; }
+    .jc-card .bg { position: absolute; left: 0; top: 0; width: 86mm; height: 54mm; }
+    .jc-abs { position: absolute; white-space: nowrap; }
+    .jc-lbl { color: #1747b5; font-size: 6.3pt; font-weight: bold; line-height: 3.5mm; }
+    .jc-col { color: #1747b5; font-size: 7pt; font-weight: bold; line-height: 3.5mm; }
+    .jc-val { color: #000; font-weight: bold; line-height: 3.5mm; }
+   </style>
+   <t t-foreach="docs" t-as="o">
+    <t t-set="c" t-value="o._get_card_data()"/>
+    <t t-set="co" t-value="o.company_id"/>
+    <t t-set="v" t-value="c['values']"/>
+    <t t-set="vp" t-value="c['value_pt']"/>
+    <div class="article" style="margin:0;padding:0;">
+
+     <!-- ============ RECTO ============ -->
+     <div class="jc-card" style="page-break-after:always;">
+      <img class="bg" t-if="c['bg_recto']" t-att-src="c['bg_recto']"/>
+
+      <!-- Bandeau : titre (dernier mot en jaune), sous-titre, devise -->
+      <div class="jc-abs" style="left:1.5mm;top:1.3mm;width:63mm;text-align:center;">
+       <div t-attf-style="font-size:{{ c['title_pt'] }}pt;font-weight:bold;font-style:italic;line-height:1.05;color:#fff;letter-spacing:-0.1mm;">
+        <span t-esc="c['title_white']"/> <span t-if="c['title_yellow']" style="color:#f6c516;" t-esc="c['title_yellow']"/>
+       </div>
+       <div t-if="c['subtitle']" t-attf-style="font-size:{{ c['subtitle_pt'] }}pt;font-weight:bold;line-height:1.2;color:#fff;letter-spacing:0.25mm;margin-top:0.5mm;">
+        <span t-esc="c['subtitle']"/>
+       </div>
+       <div style="font-family:'DejaVu Serif', Georgia, serif;font-style:italic;font-size:7pt;line-height:1.2;color:#fff;margin-top:0.5mm;">
+        <span style="display:inline-block;width:7mm;height:0.4mm;background:#f6c516;vertical-align:middle;margin-right:1.5mm;"/>
+        <span t-esc="c['motto']"/>
+       </div>
+      </div>
+
+      <!-- Logo du club dans un médaillon blanc -->
+      <div class="jc-abs" style="left:68.4mm;top:0.9mm;width:16.4mm;height:16.4mm;border-radius:8.2mm;background:#fff;text-align:center;">
+       <img t-if="co.logo" t-att-src="image_data_uri(co.logo)" style="max-width:14.6mm;max-height:14.6mm;margin-top:0.9mm;"/>
+      </div>
+
+      <!-- Photo -->
+      <div class="jc-abs" t-attf-style="left:3.2mm;top:16.8mm;width:18.4mm;height:19.6mm;border-radius:1mm;background-color:#fff;border:0.45mm solid #1747b5;{{ c['photo_src'] and 'background-image:url(%s);' % c['photo_src'] or '' }}background-size:cover;-webkit-background-size:cover;background-position:center center;background-repeat:no-repeat;"/>
+
+      <!-- QR code -->
+      <div class="jc-abs" style="left:5.8mm;top:37.2mm;width:12.6mm;height:12.6mm;background:#fff;">
+       <img t-att-src="c['qr_src']" style="width:11.8mm;height:11.8mm;margin:0.4mm;"/>
+      </div>
+
+      <!-- Pastille « Carte d'adhérent » -->
+      <div class="jc-abs" style="left:24.2mm;top:17.2mm;width:37.8mm;height:4.6mm;border-radius:2.3mm;background:#1747b5;background-image:-webkit-linear-gradient(left, #0d3aa6, #2563d6);color:#fff;font-size:9pt;font-weight:bold;line-height:4.6mm;text-align:center;letter-spacing:0.2mm;">
+       CARTE D'ADHÉRENT
+      </div>
+
+      <!-- Identité : libellés, deux-points, valeurs (positions fixes, pas de tableau) -->
+      <t t-set="rows" t-value="[('Nom', 'last_name'), ('Prénoms', 'first_name'), ('Catégorie', 'category'), ('Grade', 'grade'), ('Date d’adhésion', 'join_date'), ('Validité', 'expiry_fr')]"/>
+      <t t-foreach="rows" t-as="row">
+       <t t-set="top" t-value="22.6 + row_index * 3.55"/>
+       <div class="jc-abs jc-lbl" t-attf-style="left:24.6mm;top:{{ top }}mm;"><t t-esc="row[0]"/></div>
+       <div class="jc-abs jc-col" t-attf-style="left:42.2mm;top:{{ top }}mm;">:</div>
+       <div class="jc-abs jc-val" t-attf-style="left:44.0mm;top:{{ top }}mm;font-size:{{ vp[row[1]] }}pt;"><t t-esc="v[row[1]]"/></div>
+      </t>
+
+      <!-- Signature du manager : espace libre à droite -->
+      <div class="jc-abs" style="left:63.2mm;top:28.2mm;width:22.4mm;text-align:center;white-space:normal;">
+       <img t-if="co.judo_president_signature" t-att-src="image_data_uri(co.judo_president_signature)" style="max-width:22.4mm;max-height:11mm;"/>
+       <div t-if="co.judo_president_name" style="font-size:4.4pt;font-weight:bold;line-height:1.15;color:#0d3aa6;"><t t-esc="co.judo_president_name"/></div>
+       <div t-if="co.judo_president_title and co.judo_president_name" style="font-size:4pt;line-height:1.15;color:#0d3aa6;"><t t-esc="co.judo_president_title"/></div>
+      </div>
+
+      <!-- Bandeau bas : nom du club + slogan -->
+      <div class="jc-abs" style="left:22.0mm;top:44.6mm;width:40.2mm;height:7.4mm;border-radius:3.7mm;background:#0d3aa6;background-image:-webkit-linear-gradient(left, #0b3196, #1f5bd2);text-align:center;color:#fff;">
+       <div t-attf-style="font-size:{{ c['footer_pt'] }}pt;font-weight:bold;line-height:1;padding-top:1.1mm;"><t t-esc="c['footer_title']"/></div>
+       <div style="font-size:5.8pt;font-style:italic;line-height:1;margin-top:0.7mm;"><t t-esc="c['tagline']"/></div>
+      </div>
+
+      <!-- Code-barres + numéro -->
+      <img class="jc-abs" t-att-src="c['bar_src']" style="left:63.4mm;top:42.8mm;width:18.6mm;height:4.6mm;"/>
+      <div class="jc-abs" style="left:61.4mm;top:47.6mm;width:22.6mm;text-align:center;font-size:5.6pt;font-weight:bold;color:#000;line-height:1.2;">
+       <t t-esc="c['number']"/>
+      </div>
+     </div>
+
+     <!-- ============ VERSO ============ -->
+     <div class="jc-card">
+      <img class="bg" t-if="c['bg_verso']" t-att-src="c['bg_verso']"/>
+      <div class="jc-abs" style="left:3mm;top:1.6mm;width:58mm;color:#fff;">
+       <div t-attf-style="font-size:{{ c['verso_title_pt'] }}pt;font-weight:bold;font-style:italic;line-height:1.05;">
+        <span t-esc="c['title_white']"/> <span t-if="c['title_yellow']" style="color:#f6c516;" t-esc="c['title_yellow']"/>
+       </div>
+       <div t-if="c['subtitle']" style="font-size:6.5pt;font-weight:bold;line-height:1.3;letter-spacing:0.2mm;"><t t-esc="c['subtitle']"/></div>
+      </div>
+      <div class="jc-abs" style="left:73mm;top:1mm;width:11.5mm;height:11.5mm;border-radius:5.75mm;background:#fff;text-align:center;">
+       <img t-if="co.logo" t-att-src="image_data_uri(co.logo)" style="max-width:10mm;max-height:10mm;margin-top:0.75mm;"/>
+      </div>
+      <div class="jc-abs" style="left:4mm;top:13mm;color:#0d3aa6;font-size:7.5pt;font-weight:bold;">
+       LICENCE CLUB <t t-esc="o.session_year"/> — N° <t t-esc="c['number']"/>
+      </div>
+      <div class="jc-abs" style="left:4mm;top:17.5mm;width:78mm;white-space:normal;font-size:5.6pt;line-height:1.25;">
+       <div style="color:#000;"><t t-esc="co.judo_license_rules_fr or ''"/></div>
+       <div style="color:#0d3aa6;margin-top:1.2mm;font-style:italic;"><t t-esc="co.judo_license_rules_en or ''"/></div>
+      </div>
+      <div class="jc-abs" style="left:4mm;top:45.2mm;width:78mm;font-size:6pt;font-weight:bold;color:#0d3aa6;">
+       <t t-esc="c['name_upper']"/> · <t t-esc="c['footer_title']"/>
+      </div>
+     </div>
+
+    </div>
+   </t>
+  </t>
+ </template>
+</odoo>

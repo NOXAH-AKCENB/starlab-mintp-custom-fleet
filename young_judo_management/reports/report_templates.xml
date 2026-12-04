@@ -1,0 +1,283 @@
+<odoo>
+ <template id="report_member_reminder">
+  <t t-call="web.html_container">
+   <t t-foreach="docs" t-as="o">
+    <t t-call="web.external_layout">
+     <t t-set="rem_info" t-value="o.get_reminder_lines()"/>
+     <div class="page" style="font-family:'DejaVu Sans', Arial, sans-serif;font-size:10pt;color:#111;">
+      <div style="border-bottom:2px solid #1f2937;padding-bottom:8px;margin-bottom:14px;">
+       <h2 style="margin:0;font-size:16pt;font-weight:700;color:#111827;">AVIS DE RELANCE DE COTISATION</h2>
+       <div style="margin-top:4px;font-size:9.5pt;color:#4b5563;">
+        <strong>Club / Société :</strong> <span t-esc="o.company_id.name"/> |
+        <strong>Échéance de paiement :</strong> le <strong t-esc="rem_info['deadline_str']"/> (au plus tard le 10 du mois)
+       </div>
+      </div>
+
+      <table class="table table-sm table-bordered" style="margin-bottom:14px;">
+       <tbody>
+        <tr>
+         <th style="width:22%;background:#f3f4f6;">Adhérent</th>
+         <td style="width:28%;"><strong><span t-field="o.name"/></strong></td>
+         <th style="width:22%;background:#f3f4f6;">Date d'inscription</th>
+         <td style="width:28%;"><span t-field="o.join_date"/></td>
+        </tr>
+        <tr>
+         <th style="background:#f3f4f6;">Catégorie / Grade</th>
+         <td><span t-esc="o.category_id.name or '-'"/> • <span t-esc="dict(o._fields['current_grade'].selection).get(o.current_grade, '')"/></td>
+         <th style="background:#f3f4f6;">Cotisation mensuelle</th>
+         <td><strong><span t-field="o.monthly_fee" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></strong></td>
+        </tr>
+        <tr>
+         <th style="background:#f3f4f6;">Famille</th>
+         <td><span t-esc="o.family_id.name or '-'"/></td>
+         <th style="background:#f3f4f6;">Parent / Contact</th>
+         <td><span t-esc="o.parent_name or '-'"/> (<span t-esc="o.parent_phone or o.phone or '-'"/>)</td>
+        </tr>
+       </tbody>
+      </table>
+
+      <div style="background:#fef2f2;border-left:4px solid #dc2626;padding:10px 12px;margin-bottom:14px;border-radius:4px;">
+       <div style="font-weight:700;color:#991b1b;margin-bottom:3px;">
+        Situation des cotisations à régulariser (préparée dès le 1er du mois — limite le 10 du mois)
+       </div>
+       <div style="font-size:9pt;color:#7f1d1d;">
+        Les mois antérieurs à la date d'inscription (<span t-field="o.join_date"/>) ne sont pas comptabilisés. Chaque cotisation mensuelle est exigible à compter du 1er du mois et payable au plus tard le <strong><span t-esc="rem_info['deadline_str']"/></strong>.
+       </div>
+      </div>
+
+      <h3 style="font-size:12pt;font-weight:700;margin-bottom:8px;">Détail des mois impayés et montants dus</h3>
+      <table class="table table-sm table-bordered" style="margin-bottom:14px;">
+       <thead style="background:#1f2937;color:#ffffff;">
+        <tr>
+         <th style="padding:7px;">Désignation</th>
+         <th style="padding:7px;">Mois / Période</th>
+         <th style="padding:7px;">Statut &amp; Échéance</th>
+         <th style="padding:7px;text-align:right;">Montant dû</th>
+         <th style="padding:7px;text-align:right;">Déjà payé</th>
+         <th style="padding:7px;text-align:right;">Reste à payer</th>
+        </tr>
+       </thead>
+       <tbody>
+        <t t-if="rem_info['lines']">
+         <tr t-foreach="rem_info['lines']" t-as="ln">
+          <td style="padding:6px;"><strong><span t-esc="ln['label']"/></strong></td>
+          <td style="padding:6px;"><span t-esc="ln['period']"/></td>
+          <td style="padding:6px;"><span t-esc="ln['status']"/></td>
+          <td style="padding:6px;text-align:right;"><span t-esc="ln['amount_due_fmt']"/></td>
+          <td style="padding:6px;text-align:right;"><span t-esc="ln['amount_paid_fmt']"/></td>
+          <td style="padding:6px;text-align:right;font-weight:700;color:#b91c1c;"><span t-esc="ln['balance_fmt']"/></td>
+         </tr>
+        </t>
+        <t t-else="">
+         <tr>
+          <td colspan="6" style="padding:10px;text-align:center;color:#065f46;background:#ecfdf5;">
+           Aucune cotisation ou somme impayée à ce jour.
+          </td>
+         </tr>
+        </t>
+       </tbody>
+       <tfoot>
+        <tr style="background:#f9fafb;font-weight:700;font-size:11pt;">
+         <td colspan="5" style="padding:8px;text-align:right;border-top:2px solid #1f2937;">MONTANT TOTAL DÛ :</td>
+         <td style="padding:8px;text-align:right;border-top:2px solid #1f2937;color:#b91c1c;">
+          <span t-esc="rem_info['total_due_fmt']"/>
+         </td>
+        </tr>
+       </tfoot>
+      </table>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px 12px;border-radius:6px;font-size:9.5pt;">
+       <p style="margin:0 0 4px 0;">
+        <strong>Date limite de règlement :</strong> Le <strong>10</strong> du mois en cours (<strong><span t-esc="rem_info['deadline_str']"/></strong>). L'appel est généré et prêt à l'envoi dès le <strong>1er</strong> du mois.
+       </p>
+       <p style="margin:0;">
+        <strong>Modes de paiement acceptés :</strong> Espèces, Orange Money, Mobile Money ou Virement auprès de l'administration du club.
+       </p>
+      </div>
+     </div>
+    </t>
+   </t>
+  </t>
+ </template>
+ <template id="report_family_reminder">
+  <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+   <h2>Relance familiale</h2><p><strong>Famille :</strong> <span t-field="o.name"/> | <strong>Responsable :</strong> <span t-field="o.responsible_id.name"/></p>
+   <table class="table table-sm"><thead><tr><th>Adhérent</th><th>Catégorie</th><th>Frais</th><th>Échéance</th><th>Dû</th><th>Payé</th><th>Solde</th></tr></thead><tbody>
+    <t t-foreach="o.member_ids" t-as="m"><tr t-foreach="m.charge_ids.filtered(lambda c: c.balance &gt; 0)" t-as="c"><td><span t-esc="m.name"/></td><td><span t-esc="m.category_id.name"/></td><td><span t-field="c.charge_type"/></td><td><span t-field="c.due_date"/></td><td><span t-field="c.amount_due"/></td><td><span t-field="c.amount_paid"/></td><td><span t-field="c.balance"/></td></tr></t>
+   </tbody></table><h3>Total dû : <span t-field="o.total_due"/> | Total payé : <span t-field="o.total_paid"/></h3>
+   <h3>Solde familial : <span t-esc="o.total_due - o.total_paid"/></h3><p>Merci de régulariser la situation de votre famille auprès du club.</p>
+  </div></t></t></t>
+ </template>
+ <template id="report_grading_evaluation">
+  <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+   <h2>Fiche d'évaluation – <span t-field="o.name"/></h2><p>Date : <span t-field="o.session_date"/> | Examinateur : <span t-field="o.examiner"/></p>
+   <table class="table table-sm"><thead><tr><th>Adhérent</th><th>Catégorie</th><th>Grade actuel</th><th>Grade sollicité</th><th>Technique / appréciation</th><th>Note /20</th><th>Résultat</th></tr></thead><tbody>
+    <tr t-foreach="o.candidate_ids.sorted(key=lambda c: c.requested_grade)" t-as="c"><td><span t-esc="c.member_id.name"/></td><td><span t-esc="c.category_id.name"/></td><td><span t-field="c.current_grade"/></td><td><span t-field="c.requested_grade"/></td><td style="min-width:150px;height:35px"><span t-esc="c.evaluation or ''"/></td><td><span t-field="c.score"/></td><td><span t-field="c.result"/></td></tr>
+   </tbody></table><p>Signature de l'examinateur : __________________________</p>
+  </div></t></t></t>
+ </template>
+ <template id="report_grading_pv">
+  <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+   <h2>Procès-verbal de passage de grades</h2><h3><span t-field="o.name"/></h3><p>Date : <span t-field="o.session_date"/> | Lieu : <span t-field="o.location"/> | Examinateur : <span t-field="o.examiner"/></p>
+   <table class="table table-sm"><thead><tr><th>N°</th><th>Nom et prénom</th><th>Catégorie</th><th>Grade sollicité</th><th>Note</th><th>Décision</th><th>Observations</th></tr></thead><tbody>
+    <tr t-foreach="o.candidate_ids.sorted(key=lambda c: c.requested_grade)" t-as="c"><td><span t-esc="c_index + 1"/></td><td><span t-esc="c.member_id.name"/></td><td><span t-esc="c.category_id.name"/></td><td><span t-field="c.requested_grade"/></td><td><span t-field="c.score"/></td><td><span t-field="c.result"/></td><td><span t-esc="c.evaluation or ''"/></td></tr>
+   </tbody></table><p>Fait à __________________ le ________________</p><p>Le responsable technique : ____________________</p><p>Le président du club : ____________________</p>
+  </div></t></t></t>
+ </template>
+
+ <template id="report_member_card"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page"><h2>FICHE D'ADHÉRENT</h2><div class="row"><div class="col-3"><img t-if="o.photo" t-att-src="image_data_uri(o.photo)" style="max-width:110px;max-height:130px;"/></div><div class="col-9"><h3 t-esc="o.name"/><p><strong>Club :</strong> <span t-esc="o.company_id.name"/></p><p><strong>Numéro :</strong> <span t-esc="o.id"/></p></div></div><table class="table table-sm"><tr><th>Date de naissance</th><td t-esc="o.birth_date"/><th>Sexe</th><td t-esc="dict(o._fields['gender'].selection).get(o.gender, '')"/></tr><tr><th>Date d'adhésion</th><td t-esc="o.join_date"/><th>Catégorie</th><td t-esc="o.category_id.name or ''"/></tr><tr><th>Grade actuel</th><td t-esc="dict(o._fields['current_grade'].selection).get(o.current_grade, '')"/><th>Famille</th><td t-esc="o.family_id.name or ''"/></tr><tr><th>Quartier</th><td t-esc="o.neighborhood or ''"/><th>Ville</th><td t-esc="o.city or ''"/></tr><tr><th>Parent</th><td t-esc="o.parent_name or ''"/><th>Téléphone parent</th><td t-esc="o.parent_phone or ''"/></tr><tr><th>Téléphone</th><td t-esc="o.phone or ''"/><th>Courriel</th><td t-esc="o.email or ''"/></tr></table><h4>Situation financière</h4><table class="table table-sm"><tr><th>Total appelé</th><td t-esc="o.total_due"/><th>Total réglé</th><td t-esc="o.total_paid"/><th>Reste dû</th><td t-esc="o.balance"/></tr></table><p>Signature du responsable : ____________________</p></div></t></t></t></template>
+ <template id="report_payment_receipt">
+  <t t-call="web.html_container">
+   <t t-foreach="docs" t-as="o">
+    <div class="page" style="width:75mm;margin:0 auto;font-family:'DejaVu Sans', Arial, sans-serif;font-size:9.5pt;color:#111;line-height:1.35;">
+     <!-- En-tête société / club -->
+     <div style="text-align:center;border-bottom:1.5px solid #222;padding-bottom:6px;margin-bottom:8px;">
+      <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height:42px;max-width:120px;margin-bottom:4px;"/>
+      <div style="font-size:12pt;font-weight:700;text-transform:uppercase;"><span t-esc="o.company_id.name"/></div>
+      <div t-if="o.company_id.street or o.company_id.city" style="font-size:8pt;color:#444;">
+       <span t-esc="o.company_id.street or ''"/>
+       <t t-if="o.company_id.street and o.company_id.city">, </t>
+       <span t-esc="o.company_id.city or ''"/>
+      </div>
+      <div t-if="o.company_id.phone or o.company_id.email" style="font-size:8pt;color:#444;">
+       <t t-if="o.company_id.phone">Tél : <span t-esc="o.company_id.phone"/></t>
+       <t t-if="o.company_id.phone and o.company_id.email"> | </t>
+       <t t-if="o.company_id.email"><span t-esc="o.company_id.email"/></t>
+      </div>
+      <div t-if="o.company_id.vat" style="font-size:8pt;color:#444;">NIU / RCCM : <span t-esc="o.company_id.vat"/></div>
+      <div style="margin-top:5px;font-size:10.5pt;font-weight:700;letter-spacing:0.5px;">REÇU DE CAISSE</div>
+     </div>
+
+     <!-- Détails du paiement -->
+     <div style="margin-bottom:8px;">
+      <div><strong>N° :</strong> <span t-esc="o.name"/></div>
+      <div><strong>Date :</strong> <span t-esc="o.date"/></div>
+      <div><strong>Adhérent :</strong> <span t-esc="o.member_id.name"/></div>
+      <div><strong>Motif :</strong> <span t-esc="o.charge_id.name or 'Paiement libre'"/></div>
+      <div><strong>Mode :</strong> <span t-esc="dict(o._fields['method'].selection).get(o.method, '')"/></div>
+      <div><strong>Référence :</strong> <span t-esc="o.reference or '-'"/></div>
+     </div>
+
+     <!-- Total formaté en chiffres avec point pour les milliers (ex: 10.000 FCFA) -->
+     <div style="border-top:1.5px solid #222;border-bottom:1.5px solid #222;padding:7px 4px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:10.5pt;font-weight:700;">TOTAL :</span>
+      <span style="font-size:11.5pt;font-weight:700;">
+       <t t-esc="'{:,}'.format(int(round(o.amount))).replace(',', '.')"/>
+       <t t-if="abs(o.amount - int(round(o.amount))) &gt; 0.001">
+        <t t-esc="('{:.2f}'.format(o.amount % 1))[1:].replace('.', ',')"/>
+       </t>
+       <span t-esc="o.currency_id.symbol or 'FCFA'"/>
+      </span>
+     </div>
+
+     <!-- Pied de ticket -->
+     <div style="text-align:center;margin-top:8px;font-size:8.5pt;">
+      <div style="font-weight:600;margin-bottom:3px;">Merci pour votre paiement !</div>
+      <div style="color:#555;font-size:7.8pt;">Document généré par le système de gestion du club.</div>
+     </div>
+    </div>
+   </t>
+  </t>
+ </template>
+ <template id="report_financial_summary">
+  <t t-call="web.html_container">
+   <t t-foreach="docs" t-as="w">
+    <t t-call="web.external_layout">
+     <div class="page" style="font-family:'DejaVu Sans', Arial, sans-serif;font-size:10pt;color:#111;">
+      <div style="border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:14px;">
+       <h2 style="margin:0;font-size:16pt;font-weight:700;">ÉTAT FINANCIER DU CLUB</h2>
+       <div style="margin-top:4px;font-size:10pt;color:#444;">
+        <strong>Société / Club :</strong> <span t-esc="w.company_id.name"/> |
+        <strong>Période :</strong> <span t-esc="period_label"/>
+       </div>
+      </div>
+
+      <h3 style="font-size:12pt;font-weight:700;margin-top:12px;">Encaissements</h3>
+      <p>
+       Total encaissé :
+       <strong t-esc="'{:,}'.format(int(round(total_income))).replace(',', '.')"/>
+       <t t-if="abs(total_income - int(round(total_income))) &gt; 0.001">
+        <t t-esc="('{:.2f}'.format(total_income % 1))[1:].replace('.', ',')"/>
+       </t>
+       <strong t-esc="' ' + (w.company_id.currency_id.symbol or 'FCFA')"/>
+      </p>
+
+      <h3 style="font-size:12pt;font-weight:700;margin-top:14px;">Dépenses et salaires payés</h3>
+      <table class="table table-sm table-bordered">
+       <thead class="table-light">
+        <tr>
+         <th>Nature</th>
+         <th class="text-end">Montant</th>
+        </tr>
+       </thead>
+       <tbody>
+        <tr>
+         <td>Dépenses</td>
+         <td class="text-end">
+          <t t-esc="'{:,}'.format(int(round(total_expenses))).replace(',', '.')"/>
+          <t t-if="abs(total_expenses - int(round(total_expenses))) &gt; 0.001">
+           <t t-esc="('{:.2f}'.format(total_expenses % 1))[1:].replace('.', ',')"/>
+          </t>
+          <span t-esc="' ' + (w.company_id.currency_id.symbol or 'FCFA')"/>
+         </td>
+        </tr>
+        <tr>
+         <td>Salaires payés</td>
+         <td class="text-end">
+          <t t-esc="'{:,}'.format(int(round(total_salaries))).replace(',', '.')"/>
+          <t t-if="abs(total_salaries - int(round(total_salaries))) &gt; 0.001">
+           <t t-esc="('{:.2f}'.format(total_salaries % 1))[1:].replace('.', ',')"/>
+          </t>
+          <span t-esc="' ' + (w.company_id.currency_id.symbol or 'FCFA')"/>
+         </td>
+        </tr>
+       </tbody>
+      </table>
+
+      <h3 style="font-size:12pt;font-weight:700;margin-top:14px;">Résultat de la période</h3>
+      <p style="font-size:11pt;">
+       <strong>Solde (encaissements - dépenses - salaires) :</strong>
+       <strong t-esc="'{:,}'.format(int(round(net_result))).replace(',', '.')"/>
+       <t t-if="abs(net_result - int(round(net_result))) &gt; 0.001">
+        <t t-esc="('{:.2f}'.format(net_result % 1))[1:].replace('.', ',')"/>
+       </t>
+       <strong t-esc="' ' + (w.company_id.currency_id.symbol or 'FCFA')"/>
+      </p>
+
+      <h3 style="font-size:12pt;font-weight:700;margin-top:14px;">Détail des dépenses et salaires</h3>
+      <table class="table table-sm table-striped">
+       <thead>
+        <tr>
+         <th>Date</th>
+         <th>Libellé</th>
+         <th>Nature</th>
+         <th>Employé</th>
+         <th class="text-end">Montant</th>
+        </tr>
+       </thead>
+       <tbody>
+        <tr t-foreach="operations" t-as="op">
+         <td><span t-esc="op.date"/></td>
+         <td><span t-esc="op.name"/></td>
+         <td><span t-esc="dict(op._fields['operation_type'].selection).get(op.operation_type, '')"/></td>
+         <td><span t-esc="op.employee_id.name or ''"/></td>
+         <td class="text-end">
+          <t t-esc="'{:,}'.format(int(round(op.amount))).replace(',', '.')"/>
+          <t t-if="abs(op.amount - int(round(op.amount))) &gt; 0.001">
+           <t t-esc="('{:.2f}'.format(op.amount % 1))[1:].replace('.', ',')"/>
+          </t>
+          <span t-esc="' ' + (op.currency_id.symbol or 'FCFA')"/>
+         </td>
+        </tr>
+       </tbody>
+      </table>
+
+      <p class="text-muted" style="font-size:8.5pt;margin-top:16px;">
+       État de gestion établi à partir des paiements confirmés et des dépenses/salaires marqués comme payés dans ce module. Ce document ne remplace pas les états comptables légaux issus de la comptabilité générale Odoo.
+      </p>
+     </div>
+    </t>
+   </t>
+  </t>
+ </template>
+</odoo>

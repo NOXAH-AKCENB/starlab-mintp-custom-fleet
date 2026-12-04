@@ -1,0 +1,4 @@
+<odoo noupdate="1">
+ <record id="category_mini_judo" model="judo.category"><field name="name">Mini judo</field><field name="sequence">10</field></record>
+ <record id="category_seniors" model="judo.category"><field name="name">Senior judo</field><field name="sequence">20</field></record>
+</odoo>

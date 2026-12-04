@@ -1,0 +1,140 @@
+<odoo>
+ <!-- Sessions / Olympiades de licences sportives (valables 1er janv - 31 dec) -->
+ <record id="view_judo_license_session_tree" model="ir.ui.view">
+  <field name="name">judo.license.session.tree</field>
+  <field name="model">judo.license.session</field>
+  <field name="arch" type="xml">
+   <tree decoration-success="state == 'open'" decoration-muted="state in ('done', 'archived')">
+    <field name="name"/>
+    <field name="session_year"/>
+    <field name="date_from"/>
+    <field name="date_to"/>
+    <field name="fee_amount"/>
+    <field name="holder_count"/>
+    <field name="licensed_count"/>
+    <field name="total_collected"/>
+    <field name="state"/>
+   </tree>
+  </field>
+ </record>
+
+ <record id="view_judo_license_session_form" model="ir.ui.view">
+  <field name="name">judo.license.session.form</field>
+  <field name="model">judo.license.session</field>
+  <field name="arch" type="xml">
+   <form>
+    <header>
+     <button name="action_open" type="object" string="Ouvrir la session" invisible="state != 'draft'"/>
+     <button name="action_generate_charges" type="object" string="Générer appels de licence" invisible="not holder_ids"/>
+     <button name="action_activate_paid_licenses" type="object" string="Activer licences payées" class="oe_highlight" invisible="not holder_ids or state in ('done', 'archived')"/>
+     <button name="action_close" type="object" string="Clôturer l'olympiade" invisible="state not in ('draft', 'open')"/>
+     <button name="action_archive" type="object" string="Archiver" invisible="state != 'done'"/>
+     <field name="state" widget="statusbar"/>
+    </header>
+    <sheet>
+     <div class="oe_title">
+      <h1><field name="name"/></h1>
+     </div>
+     <group>
+      <group string="Session / Olympiade annuelle">
+       <field name="company_id" groups="base.group_multi_company"/>
+       <field name="session_year"/>
+       <field name="date_from" readonly="1"/>
+       <field name="date_to" readonly="1"/>
+       <field name="fee_amount"/>
+       <field name="currency_id" invisible="1"/>
+      </group>
+      <group string="Suivi des licences &amp; encaissements">
+       <field name="holder_count" readonly="1"/>
+       <field name="licensed_count" readonly="1"/>
+       <field name="total_expected" readonly="1"/>
+       <field name="total_collected" readonly="1"/>
+      </group>
+     </group>
+     <notebook>
+      <page string="Adhérents souscripteurs">
+       <field name="holder_ids">
+        <tree editable="bottom">
+         <field name="member_id"/>
+         <field name="category_id" readonly="1"/>
+         <field name="current_grade" readonly="1"/>
+         <field name="license_number"/>
+         <field name="date_from" readonly="1"/>
+         <field name="date_to" readonly="1"/>
+         <field name="charge_id" readonly="1"/>
+         <field name="amount_paid" readonly="1"/>
+         <field name="balance" readonly="1"/>
+         <field name="payment_ok" readonly="1"/>
+         <field name="state"/>
+         <button name="action_pay_license" type="object" string="Payer / Ticket" icon="fa-money" class="btn-secondary"/>
+        </tree>
+       </field>
+      </page>
+      <page string="Notes">
+       <field name="notes"/>
+      </page>
+     </notebook>
+    </sheet>
+    <chatter/>
+   </form>
+  </field>
+ </record>
+
+ <record id="action_judo_license_session" model="ir.actions.act_window">
+  <field name="name">Sessions &amp; Olympiades de licences</field>
+  <field name="res_model">judo.license.session</field>
+  <field name="view_mode">tree,form</field>
+ </record>
+
+ <!-- Tableau de bord du promoteur -->
+ <record id="view_judo_promoter_dashboard_tree" model="ir.ui.view">
+  <field name="name">judo.promoter.dashboard.tree</field>
+  <field name="model">judo.promoter.dashboard</field>
+  <field name="arch" type="xml">
+   <tree>
+    <field name="name"/>
+    <field name="company_id" groups="base.group_multi_company"/>
+    <field name="year"/>
+    <field name="total_members"/>
+    <field name="licensed_members_count"/>
+    <field name="total_income_year"/>
+    <field name="net_result_year"/>
+   </tree>
+  </field>
+ </record>
+
+ <record id="view_judo_promoter_dashboard_form" model="ir.ui.view">
+  <field name="name">judo.promoter.dashboard.form</field>
+  <field name="model">judo.promoter.dashboard</field>
+  <field name="arch" type="xml">
+   <form>
+    <header>
+     <button name="action_open_members" type="object" string="Voir Adhérents" class="btn-secondary"/>
+     <button name="action_open_license_sessions" type="object" string="Sessions Licences" class="btn-secondary"/>
+     <button name="action_open_payments" type="object" string="Paiements &amp; Tickets" class="btn-secondary"/>
+     <button name="action_open_financial_operations" type="object" string="Dépenses &amp; Salaires" class="btn-secondary"/>
+    </header>
+    <sheet>
+     <group>
+      <group>
+       <field name="name"/>
+       <field name="company_id" groups="base.group_multi_company"/>
+      </group>
+      <group>
+       <field name="year"/>
+       <field name="month"/>
+       <field name="currency_id" invisible="1"/>
+      </group>
+     </group>
+     <field name="overview_html" nolabel="1"/>
+    </sheet>
+   </form>
+  </field>
+ </record>
+
+ <record id="action_judo_promoter_dashboard" model="ir.actions.act_window">
+  <field name="name">Tableau de bord Promoteur</field>
+  <field name="res_model">judo.promoter.dashboard</field>
+  <field name="view_mode">form,tree</field>
+ </record>
+</odoo>

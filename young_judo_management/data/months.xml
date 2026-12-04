@@ -1,0 +1,16 @@
+<odoo>
+ <data noupdate="1">
+  <record id="month_1" model="judo.month"><field name="number">1</field><field name="name">Janvier</field></record>
+  <record id="month_2" model="judo.month"><field name="number">2</field><field name="name">Février</field></record>
+  <record id="month_3" model="judo.month"><field name="number">3</field><field name="name">Mars</field></record>
+  <record id="month_4" model="judo.month"><field name="number">4</field><field name="name">Avril</field></record>
+  <record id="month_5" model="judo.month"><field name="number">5</field><field name="name">Mai</field></record>
+  <record id="month_6" model="judo.month"><field name="number">6</field><field name="name">Juin</field></record>
+  <record id="month_7" model="judo.month"><field name="number">7</field><field name="name">Juillet</field></record>
+  <record id="month_8" model="judo.month"><field name="number">8</field><field name="name">Août</field></record>
+  <record id="month_9" model="judo.month"><field name="number">9</field><field name="name">Septembre</field></record>
+  <record id="month_10" model="judo.month"><field name="number">10</field><field name="name">Octobre</field></record>
+  <record id="month_11" model="judo.month"><field name="number">11</field><field name="name">Novembre</field></record>
+  <record id="month_12" model="judo.month"><field name="number">12</field><field name="name">Décembre</field></record>
+ </data>
+</odoo>

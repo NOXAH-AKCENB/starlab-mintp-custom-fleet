@@ -1,0 +1,17 @@
+<odoo>
+ <record id="view_users_form_judo" model="ir.ui.view">
+  <field name="name">res.users.form.judo</field>
+  <field name="model">res.users</field>
+  <field name="inherit_id" ref="base.view_users_form"/>
+  <field name="arch" type="xml">
+   <xpath expr="//notebook" position="inside">
+    <page string="Gestion Judo">
+     <group>
+      <field name="judo_category_ids" widget="many2many_tags"/>
+     </group>
+     <div class="text-muted">Laisser vide : accès à toutes les catégories. Renseigné : l'utilisateur ne voit que ces catégories.</div>
+    </page>
+   </xpath>
+  </field>
+ </record>
+</odoo>
