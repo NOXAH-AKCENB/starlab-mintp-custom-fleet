@@ -24,3 +24,5 @@ access_judo_session,access_judo.session,model_judo_session,young_judo_management
 access_judo_attendance,access_judo.attendance,model_judo_attendance,young_judo_management.group_judo_user,1,1,1,1
 access_judo_month_user,access_judo.month.user,model_judo_month,base.group_user,1,0,0,0
 access_judo_month_system,access_judo.month.system,model_judo_month,base.group_system,1,1,1,1
+access_judo_member_month_skip,access_judo.member.month.skip,model_judo_member_month_skip,young_judo_management.group_judo_user,1,1,1,1
+access_judo_member_multi_payment,access_judo.member.multi.payment,model_judo_member_multi_payment,young_judo_management.group_judo_user,1,1,1,1

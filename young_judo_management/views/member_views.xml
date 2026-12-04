@@ -135,6 +135,7 @@
    <form>
     <header>
      <button name="action_quick_pay" type="object" string="Enregistrer un paiement" class="oe_highlight"/>
+     <button name="%(action_judo_multi_payment)d" type="action" string="Payer plusieurs mois" context="{'default_member_id': id}"/>
      <button name="action_print_card" type="object" string="Imprimer la fiche adhérent"/>
      <button name="action_print_reminder" type="object" string="Imprimer la relance PDF"/>
      <button name="action_whatsapp_reminder" type="object" string="Relance WhatsApp" invisible="not is_to_remind"/>
@@ -196,7 +197,7 @@
        <group>
         <field name="situation_year"/>
        </group>
-       <field name="monthly_status_html" nolabel="1" readonly="1"/>
+       <field name="monthly_status_data" widget="judo_month_grid" nolabel="1" readonly="1"/>
       </page>
       <page string="Appels de paiement">
        <field name="charge_ids">

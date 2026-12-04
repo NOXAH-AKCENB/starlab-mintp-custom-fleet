@@ -15,6 +15,13 @@
 - État financier mensuel ou annuel : encaissements, dépenses, salaires et solde de gestion.
 - Cloisonnement multi-sociétés : chaque adhérent, famille, paiement, appel, session de grade, réservation et opération financière est rattaché à une société.
 
+## Nouveautés 7.1
+- **Mois « non consommé » cliquable** : sur la fiche adhérent, onglet « Situation annuelle », un clic sur un mois le marque (ou le démarque) comme non consommé. Il n'est alors plus dû (relances, paiement famille, montant à régler). Un mois déjà payé ne peut pas être modifié.
+- **Payer plusieurs mois (adhérent)** : bouton sur la fiche adhérent et menu Finances. Choix de plusieurs mois, un paiement et un reçu par mois, répartis du plus ancien au plus récent.
+- **Carte d'adhérent** : bloc signature légèrement abaissé.
+
+À la mise à niveau, vider le cache des assets (mode développeur : Paramètres > Technique, ou recharger la page avec Ctrl+Maj+R) pour charger le nouveau widget de la grille.
+
 ## Multi-sociétés
 Activer le mode multi-sociétés dans les paramètres Odoo, créer une société par club, puis autoriser les utilisateurs aux sociétés concernées dans leur fiche utilisateur. L'utilisateur sélectionne le club actif dans le sélecteur de sociétés Odoo. Les enregistrements sont filtrés par sociétés autorisées.
 

@@ -1,5 +1,7 @@
 from . import member
 from . import finance
+from . import month_skip
+from . import multi_payment
 from . import grading
 from . import license
 from . import operations

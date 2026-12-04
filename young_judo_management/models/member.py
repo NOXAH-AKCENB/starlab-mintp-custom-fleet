@@ -214,6 +214,8 @@ class JudoMember(models.Model):
     # Suivi relance, mois impayés et montant total dû
     situation_year = fields.Integer(string='Année de suivi', default=lambda self: fields.Date.today().year)
     monthly_status_html = fields.Html(string='Situation annuelle (Janvier - Décembre)', compute='_compute_monthly_status')
+    monthly_status_data = fields.Json(string='Situation annuelle (cases cliquables)', compute='_compute_monthly_status')
+    skipped_month_ids = fields.One2many('judo.member.month.skip', 'member_id', string='Mois non consommés (saisis à la main)')
     is_to_remind = fields.Boolean(string='À relancer', compute='_compute_is_to_remind', search='_search_is_to_remind')
     unpaid_months_summary = fields.Char(string='Mois / Frais impayés', compute='_compute_is_to_remind')
     total_reminder_due = fields.Monetary(string='Montant total dû (Relance)', compute='_compute_is_to_remind', currency_field='currency_id')
@@ -466,7 +468,37 @@ class JudoMember(models.Model):
             d = att.session_id.date
             if d:
                 months.add((d.year, d.month))
+        # Un mois marqué « non consommé » à la main n'est pas dû, même avec des présences.
+        months -= self._manual_skipped_months()
         return months
+
+    def _manual_skipped_months(self):
+        """Ensemble {(année, mois)} marqués « non consommé » à la main sur la fiche."""
+        self.ensure_one()
+        return {(s.year, int(s.month)) for s in self.sudo().skipped_month_ids}
+
+    def action_toggle_month_skip(self, year, month):
+        """Marque (ou démarque) un mois « non consommé » : appelé par un clic sur la case du mois.
+
+        Retourne True si le mois est maintenant non consommé. Un mois déjà payé (en tout ou partie)
+        ne peut pas être modifié.
+        """
+        self.ensure_one()
+        year, month = int(year), int(month)
+        if not 1 <= month <= 12:
+            raise UserError(_('Mois invalide.'))
+        if not self._is_month_eligible_for_member(year, month):
+            raise UserError(_("Ce mois n'est pas concerné par la cotisation de cet adhérent (avant l'inscription ou hors cotisation mensuelle)."))
+        paid = self.charge_ids.filtered(
+            lambda c: c.charge_type == 'monthly' and c.period_year == year and c.period_month == str(month) and c.amount_paid > 0)
+        if paid:
+            raise UserError(_('Ce mois a déjà reçu un paiement : il ne peut plus être déclaré non consommé.'))
+        skip = self.skipped_month_ids.filtered(lambda s: s.year == year and int(s.month) == month)
+        if skip:
+            skip.unlink()
+            return False
+        self.env['judo.member.month.skip'].create({'member_id': self.id, 'year': year, 'month': str(month)})
+        return True
 
     def get_reminder_lines(self):
         """Construit la liste détaillée des mois impayés / à régler et autres frais dus avec leurs montants."""
@@ -561,10 +593,15 @@ class JudoMember(models.Model):
                 m_int = int(c.period_month)
                 by_month.setdefault(m_int, []).append(c)
 
+        manual = {mm for (yy, mm) in self._manual_skipped_months() if yy == year}
         result = {}
         for m, _label in MONTHS_FR:
             if not self._is_month_eligible_for_member(year, m):
                 result[m] = 'na'
+                continue
+
+            if m in manual and not any(c.amount_paid > 0 for c in by_month.get(m, [])):
+                result[m] = 'unused'
                 continue
 
             if m in by_month:
@@ -593,12 +630,14 @@ class JudoMember(models.Model):
                     result[m] = 'future'
         return result
 
-    @api.depends('situation_year', 'charge_ids.state', 'charge_ids.period_month', 'charge_ids.period_year', 'monthly_fee', 'join_date', 'attendance_ids.present')
+    @api.depends('situation_year', 'charge_ids.state', 'charge_ids.period_month', 'charge_ids.period_year', 'monthly_fee', 'join_date', 'attendance_ids.present', 'skipped_month_ids.year', 'skipped_month_ids.month')
     def _compute_monthly_status(self):
         for rec in self:
             year = rec.situation_year or fields.Date.today().year
             statuses = rec._get_month_status_for_year(year)
+            manual = {mm for (yy, mm) in rec._manual_skipped_months() if yy == year} if rec.id else set()
             cards = []
+            data_months = []
             for m, label in MONTHS_FR:
                 st = statuses.get(m, 'na')
                 if st == 'paid':
@@ -616,6 +655,11 @@ class JudoMember(models.Model):
                 else:
                     bg, color, badge, icon = '#f8f9fa', '#adb5bd', 'Non inscrit', '-'
 
+                data_months.append({
+                    'month': m, 'label': label, 'status': st, 'badge': badge, 'icon': icon,
+                    'bg': bg, 'color': color, 'manual': m in manual,
+                    'clickable': st not in ('na', 'paid', 'partial') and bool(rec.id),
+                })
                 cards.append(f"""
                     <div style="background:{bg}; color:{color}; border:1px solid {color}40; border-radius:8px; padding:10px 6px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                         <div style="font-weight:700; font-size:13px; margin-bottom:4px;">{label}</div>
@@ -635,6 +679,7 @@ class JudoMember(models.Model):
             """
             grid = f'<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:8px;">{"".join(cards)}</div>'
             rec.monthly_status_html = legend + grid
+            rec.monthly_status_data = {'year': year, 'months': data_months}
 
     @api.depends('charge_ids.state', 'charge_ids.balance', 'charge_ids.period_month', 'charge_ids.period_year', 'monthly_fee', 'join_date', 'active', 'currency_id', 'attendance_ids.present')
     def _compute_is_to_remind(self):

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="young_judo_management.JudoMonthGrid">
+    <div class="o_judo_month_grid">
+      <div class="o_judo_month_legend">
+        <t t-foreach="legend" t-as="item" t-key="item.label">
+          <span class="o_judo_month_legend_item" t-attf-style="color: #{item.color};">■ <t t-esc="item.label"/></span>
+        </t>
+      </div>
+      <div class="o_judo_month_hint text-muted">
+        Cliquez sur un mois pour le marquer comme « non consommé » (il ne sera plus dû) ; cliquez à nouveau pour l'annuler.
+      </div>
+      <div class="o_judo_month_cards">
+        <t t-foreach="data.months" t-as="mo" t-key="mo.month">
+          <div t-attf-class="o_judo_month_card #{mo.clickable ? 'o_clickable' : ''} #{mo.manual ? 'o_manual' : ''}"
+               t-attf-style="background: #{mo.bg}; color: #{mo.color}; border-color: #{mo.color}66;"
+               t-att-title="mo.clickable ? 'Cliquer pour marquer / démarquer non consommé' : ''"
+               t-on-click="() => this.onClickMonth(mo)">
+            <div class="o_judo_month_name" t-esc="mo.label"/>
+            <div class="o_judo_month_badge"><t t-esc="mo.icon"/> <t t-esc="mo.badge"/></div>
+            <div t-if="mo.manual" class="o_judo_month_manual">(marqué à la main)</div>
+          </div>
+        </t>
+      </div>
+    </div>
+  </t>
+</templates>

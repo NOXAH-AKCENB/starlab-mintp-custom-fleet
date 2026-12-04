@@ -1,0 +1,43 @@
+<odoo>
+ <!-- Paiement de plusieurs mois pour un adhérent : un reçu par mois, une seule opération -->
+ <record id="view_judo_multi_payment_form" model="ir.ui.view">
+  <field name="name">judo.member.multi.payment.form</field>
+  <field name="model">judo.member.multi.payment</field>
+  <field name="arch" type="xml">
+   <form string="Payer plusieurs mois">
+    <sheet>
+     <group>
+      <group string="Adhérent &amp; mois">
+       <field name="member_id" options="{'no_create': True}"/>
+       <field name="monthly_fee"/>
+       <field name="period_year"/>
+       <field name="period_month_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Ex. Octobre, Novembre, Décembre…"/>
+       <field name="planned_amount"/>
+       <field name="currency_id" invisible="1"/>
+      </group>
+      <group string="Règlement">
+       <field name="date"/>
+       <field name="amount"/>
+       <field name="method"/>
+       <field name="reference" placeholder="Ex: ID transaction Orange/Mobile Money"/>
+      </group>
+     </group>
+     <div class="text-muted">
+      Un paiement (et un reçu) est créé pour chaque mois choisi, du plus ancien au plus récent. Si le montant reçu est inférieur au total, le dernier mois reste partiellement payé.
+     </div>
+    </sheet>
+    <footer>
+     <button name="action_confirm" type="object" string="Confirmer les paiements" class="btn-primary"/>
+     <button string="Annuler" special="cancel"/>
+    </footer>
+   </form>
+  </field>
+ </record>
+
+ <record id="action_judo_multi_payment" model="ir.actions.act_window">
+  <field name="name">Payer plusieurs mois</field>
+  <field name="res_model">judo.member.multi.payment</field>
+  <field name="view_mode">form</field>
+  <field name="target">new</field>
+ </record>
+</odoo>

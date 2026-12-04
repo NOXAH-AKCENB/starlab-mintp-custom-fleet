@@ -94,8 +94,8 @@
       </t>
 
       <!-- Signature du manager : espace libre à droite -->
-      <div class="jc-abs" style="left:63.2mm;top:28.2mm;width:22.4mm;text-align:center;white-space:normal;">
-       <img t-if="co.judo_president_signature" t-att-src="image_data_uri(co.judo_president_signature)" style="max-width:22.4mm;max-height:11mm;"/>
+      <div class="jc-abs" style="left:63.2mm;top:30.4mm;width:22.4mm;text-align:center;white-space:normal;">
+       <img t-if="co.judo_president_signature" t-att-src="image_data_uri(co.judo_president_signature)" style="display:block;margin:0 auto;max-width:22.4mm;max-height:8.8mm;"/>
        <div t-if="co.judo_president_name" style="font-size:4.4pt;font-weight:bold;line-height:1.15;color:#0d3aa6;"><t t-esc="co.judo_president_name"/></div>
        <div t-if="co.judo_president_title and co.judo_president_name" style="font-size:4pt;line-height:1.15;color:#0d3aa6;"><t t-esc="co.judo_president_title"/></div>
       </div>

@@ -7,6 +7,7 @@
  <menuitem id="menu_judo_categories" name="Catégories" parent="menu_young_judo_root" action="action_judo_category" sequence="30"/>
  <menuitem id="menu_judo_finance" name="Finances" parent="menu_young_judo_root" sequence="40"/>
  <menuitem id="menu_judo_payments" name="Paiements et reçus" parent="menu_judo_finance" action="action_judo_payment" sequence="10"/>
+ <menuitem id="menu_judo_multi_payment" name="Payer plusieurs mois (adhérent)" parent="menu_judo_finance" action="action_judo_multi_payment" sequence="12"/>
  <menuitem id="menu_judo_charges" name="Appels / Cotisations" parent="menu_judo_finance" action="action_judo_charge" sequence="20"/>
  <menuitem id="menu_judo_expenses" name="Dépenses et salaires payés" parent="menu_judo_finance" action="action_judo_financial_operation" sequence="30"/>
  <menuitem id="menu_judo_financial_report" name="États financiers mensuels / annuels" parent="menu_judo_finance" action="action_judo_financial_report_wizard" sequence="40"/>
